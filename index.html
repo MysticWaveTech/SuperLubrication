@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Radionic Geometry</title>
+  <style>
+    body {
+      margin: 0;
+      height: 100vh;
+      background: black;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+    }
+    canvas {
+      display: block;
+      background: radial-gradient(circle at center, #0a0a1a 50%, #000 100%);
+    }
+  </style>
+</head>
+<body>
+  <canvas id="radionic"></canvas>
+
+  <script>
+    const canvas = document.getElementById("radionic");
+    const ctx = canvas.getContext("2d");
+    let w, h;
+
+    function resize() {
+      w = canvas.width = window.innerWidth;
+      h = canvas.height = window.innerHeight;
+    }
+    window.addEventListener("resize", resize);
+    resize();
+
+    function drawPolygon(x, y, radius, sides, rotation, stroke, glow) {
+      ctx.save();
+      ctx.translate(x, y);
+      ctx.rotate(rotation);
+      ctx.beginPath();
+      for (let i = 0; i < sides; i++) {
+        const angle = (i * 2 * Math.PI) / sides;
+        const px = radius * Math.cos(angle);
+        const py = radius * Math.sin(angle);
+        i === 0 ? ctx.moveTo(px, py) : ctx.lineTo(px, py);
+      }
+      ctx.closePath();
+      ctx.shadowBlur = glow;
+      ctx.shadowColor = stroke;
+      ctx.strokeStyle = stroke;
+      ctx.lineWidth = 2;
+      ctx.stroke();
+      ctx.restore();
+    }
+
+    function animate(time) {
+      ctx.clearRect(0, 0, w, h);
+
+      const cx = w / 2;
+      const cy = h / 2;
+      const t = time * 0.001;
+
+      // Central golden radiant circle
+      ctx.beginPath();
+      ctx.arc(cx, cy, 140, 0, 2 * Math.PI);
+      ctx.strokeStyle = "gold";
+      ctx.shadowBlur = 40;
+      ctx.shadowColor = "gold";
+      ctx.lineWidth = 4;
+      ctx.stroke();
+
+      // Central rotating triangle
+      drawPolygon(cx, cy, 100, 3, t, "gold", 25);
+
+      // Upper triangle
+      drawPolygon(cx, cy - 280, 90, 3, -t, "orange", 25);
+
+      // Lower circle (red energy)
+      ctx.beginPath();
+      ctx.arc(cx, cy + 280, 90, 0, 2 * Math.PI);
+      ctx.strokeStyle = "red";
+      ctx.shadowBlur = 30;
+      ctx.shadowColor = "red";
+      ctx.lineWidth = 3;
+      ctx.stroke();
+
+      // Left diamond (square rotated)
+      drawPolygon(cx - 280, cy, 80, 4, Math.PI/4 + t*0.2, "cyan", 20);
+
+      // Right hexagon
+      drawPolygon(cx + 280, cy, 80, 6, t*0.3, "violet", 20);
+
+      // Connection lines
+      ctx.strokeStyle = "rgba(255,255,200,0.7)";
+      ctx.lineWidth = 1.5;
+      ctx.shadowBlur = 0;
+      ctx.beginPath();
+      ctx.moveTo(cx, cy); ctx.lineTo(cx, cy - 280);
+      ctx.moveTo(cx, cy); ctx.lineTo(cx, cy + 280);
+      ctx.moveTo(cx, cy); ctx.lineTo(cx - 280, cy);
+      ctx.moveTo(cx, cy); ctx.lineTo(cx + 280, cy);
+      ctx.stroke();
+
+      requestAnimationFrame(animate);
+    }
+
+    requestAnimationFrame(animate);
+  </script>
+</body>
+</html>
